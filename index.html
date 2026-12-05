@@ -133,7 +133,7 @@
         }
         map.createPane('pane_OSMStandard_0');
         map.getPane('pane_OSMStandard_0').style.zIndex = 400;
-        var layer_OSMStandard_0 = L.tileLayer('http://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             pane: 'pane_OSMStandard_0',
             opacity: 1.0,
             attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
@@ -260,7 +260,7 @@
             transparent: true,
             continuousWorld : true,
             tiled: true,
-            info_format: 'text/html',
+            info_format: 'text/plain',
             opacity: 1,
             attribution: '',
         });
@@ -577,31 +577,31 @@
                 map.removeLayer(layer_ESRISatellite_2);
             }
         var overlaysTree = [
-        {label: '<b>Zonas de Aceleração de Energias Renováveis - RCM n.º 172-A/2026</b>', selectAllCheckbox: true, children: [
+        {label: '<b>Zonas de Aceleração de Energias Renováveis - RCM n.º 172-A/2026</b>', selectAllCheckbox: true, collapsed: true, children: [
             {label: '<img src="legend/ZAER_Solar_24.png" /> ZAER_Solar', layer: layer_ZAER_Solar_24},
             {label: '<img src="legend/ZAER_Elica_23.png" /> ZAER_Eólica', layer: layer_ZAER_Elica_23},]},
-        {label: '<b>Cenários de Áreas de Aceleração de Energias Renováveis</b>', selectAllCheckbox: true, children: [
+        {label: '<b>Cenários de Áreas de Aceleração de Energias Renováveis</b>', selectAllCheckbox: true, collapsed: true, children: [
             {label: "Cenário A", layer: layer_CenrioA_22},
             {label: "Cenário B", layer: layer_CenrioB_21},
             {label: "Cenário C", layer: layer_CenrioC_20},
             {label: "Cenário D", layer: layer_CenrioD_19},
             {label: "Cenário E", layer: layer_CenrioE_18},]},
-        {label: '<b>Centrais de Energia Renováveis Atuais</b>', selectAllCheckbox: true, children: [
+        {label: '<b>Centrais de Energia Renováveis Atuais</b>', selectAllCheckbox: true, collapsed: true, children: [
             {label: "Centrais Solares", layer: layer_CentraisSolares_17},
             {label: "Centrais Eólicas", layer: layer_CentraisElicas_16},]},
-        {label: '<b>A Rede Natura 2000 - REN2000</b>', selectAllCheckbox: true, children: [
+        {label: '<b>A Rede Natura 2000 - REN2000</b>', selectAllCheckbox: true, collapsed: true, children: [
             {label: "Limites das Zonas Especiais de Conservação - RN2000/ZEC", layer: layer_LimitesdasZonasEspeciaisdeConservaoRN2000ZEC_15},
             {label: "Limites das Zonas de Proteção Especial para as Aves - RN2000/ZPE", layer: layer_LimitesdasZonasdeProteoEspecialparaasAvesRN2000ZPE_14},]},
             {label: "Rede Nacional de Áreas Protegidas (RNAP)", layer: layer_RedeNacionaldereasProtegidasRNAP_13},
             {label: "Sítios RAMSAR da Convenção sobre Zonas Húmidas", layer: layer_StiosRAMSARdaConvenosobreZonasHmidas_12},
             {label: "Arvoredo de Interesse Público", layer: layer_ArvoredodeInteressePblico_11},
-        {label: '<b>Carta de Uso e Ocupação do Solo 2024</b>', selectAllCheckbox: true, children: [
+        {label: '<b>Carta de Uso e Ocupação do Solo 2024</b>', selectAllCheckbox: true, collapsed: true, children: [
             {label: "Carta Inteira", layer: layer_CartaInteira_10},
             {label: "Sobreiro e Azinheira", layer: layer_SobreiroeAzinheira_9},
             {label: "Outros folhosas", layer: layer_Outrosfolhosas_8},]},
             {label: "Inventário Nacional do Património Geológico - Geossítios", layer: layer_InventrioNacionaldoPatrimnioGeolgicoGeosstios_7},
             {label: "Reservas de Biosfera - UNESCO", layer: layer_ReservasdeBiosferaUNESCO_6},
-        {label: '<b>Limites Nacionais</b>', selectAllCheckbox: true, children: [
+        {label: '<b>Limites Nacionais</b>', selectAllCheckbox: true, collapsed: true, children: [
             {label: "Municípios", layer: layer_Municpios_5},
             {label: "Distritos", layer: layer_Distritos_4},
             {label: "Freguesias", layer: layer_Freguesias_3},]},
@@ -673,7 +673,91 @@
             getBounds: function () {
                 return this._bounds;
             }
+        })
+
+        // BOOTLEG LEGEND (COSc2024) ADDITION
+
+        var overlays = {
+            "Carta Inteira": layer_CartaInteira_10
+        };
+        
+        var legendUrl_COSc = "https://geo2.dgterritorio.gov.pt/wms/COSc2024?version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=COSc2024&format=image/png&STYLE=default&";
+
+        var legendCOSc = L.control({ position: 'bottomleft' });
+
+        var legendDivCOSc;
+
+        legendCOSc.onAdd = function (map) {
+            legendDivCOSc = L.DomUtil.create('div', 'legend');
+            legendDivCOSc.innerHTML = '<h4>COSc2024 Legenda</h4><img src="' + legendUrl_COSc + '" alt="COSc2024 Legenda" style="max-width:150px;">';
+            legendDivCOSc.style.backgroundColor = 'white';
+            legendDivCOSc.style.padding = '20px';
+            legendDivCOSc.style.borderRadius = '6px';
+            legendDivCOSc.style.boxShadow = '0 0 6px rgba(0,0,0,0.3)';
+            legendDivCOSc.style.display = 'none'; // Ensure hidden on load
+            return legendDivCOSc;
+        };
+
+        var legendAddedCOSc = false;
+        
+        map.on('overlayadd', function (eventLayer) {
+            if (eventLayer.layer === layer_CartaInteira_10) {
+                if (!legendAddedCOSc) {
+                    legendCOSc.addTo(map);
+                    legendAddedCOSc = true;
+                }
+                legendDivCOSc.style.display = 'block'; // Show legend
+            }
         });
+
+        map.on('overlayremove', function (eventLayer) {
+            if (eventLayer.layer === layer_CartaInteira_10) {
+                legendDivCOSc.style.display = 'none'; // Hide legend
+            }
+	});
+
+    // BOOTLEG LEGEND (UNESCO BIOSFERA) ADDITION
+
+        var overlays = {
+            "Reservas da Biosfera - UNESCO": layer_ReservasdeBiosferaUNESCO_6
+        };
+        
+        var legendUrl_Bio = "https://si.icnf.pt/geoserverplinia/BDG/zonamento_biosfera/ows?service=WMS&request=GetLegendGraphic&format=image/png&width=20&height=20&layer=zonamento_biosfera&";
+
+        var legendBio = L.control({ position: 'bottomleft' });
+
+        var legendDivBio;
+
+        legendBio.onAdd = function (map) {
+            legendDivBio = L.DomUtil.create('div', 'legend');
+            legendDivBio.innerHTML = '<h4>Biosferas Legenda</h4><img src="' + legendUrl_Bio + '" alt="Biosferas Legenda" style="max-width:150px;">';
+            legendDivBio.style.backgroundColor = 'white';
+            legendDivBio.style.padding = '20px';
+            legendDivBio.style.borderRadius = '6px';
+            legendDivBio.style.boxShadow = '0 0 6px rgba(0,0,0,0.3)';
+            legendDivBio.style.display = 'none'; // Ensure hidden on load
+            return legendDivBio;
+        };
+
+        var legendAddedBio = false;
+        
+        map.on('overlayadd', function (eventLayer) {
+            if (eventLayer.layer === layer_ReservasdeBiosferaUNESCO_6) {
+                if (!legendAddedBio) {
+                    legendBio.addTo(map);
+                    legendAddedBio = true;
+                }
+                legendDivBio.style.display = 'block'; // Show legend
+            }
+        });
+
+        map.on('overlayremove', function (eventLayer) {
+            if (eventLayer.layer === layer_ReservasdeBiosferaUNESCO_6) {
+                legendDivBio.style.display = 'none'; // Hide legend
+            }
+	});
+
         </script>
     </body>
 </html>
+
